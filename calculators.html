@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculators — Military Divorce Reference</title>
+<meta name="description" content="Eleven calculators for military divorce: retired pay, time-rule fraction, frozen benefit hypothetical, 10/10 and 20/20/20 tests, disposable retired pay, SBP premium, TSP split, interim family support by service, deadline tracker, Reserve points, BAH differential.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">§ 2</p>
+  <h1>Calculators</h1>
+  <p class="lede">Each one implements a formula taken from a statute, regulation, or DFAS publication named in its footer. They are for understanding how the pieces fit before you talk to counsel. They are not DFAS, and they do not know your record.</p>
+  <div class="caution">These are <b>estimates for discussion</b>. DFAS computes the actual figures from the member's pay record; the court sets the percentage; your service verifies dates. Enter figures from official documents (LES, Retiree Account Statement, points statement, DTMO BAH tables). Nothing you type leaves your browser.</div>
+
+  <div class="cols">
+    <aside class="toc">
+      <h4>Calculators</h4>
+      <ol>
+        <li><a href="#rp"><span class="num">1</span>Retired pay estimate</a></li>
+        <li><a href="#tr"><span class="num">2</span>Marital fraction (time rule)</a></li>
+        <li><a href="#fb"><span class="num">3</span>Frozen benefit hypothetical</a></li>
+        <li><a href="#ov"><span class="num">4</span>10/10 and 20/20/20 tests</a></li>
+        <li><a href="#drp"><span class="num">5</span>Disposable retired pay</a></li>
+        <li><a href="#sbp"><span class="num">6</span>SBP premium and annuity</a></li>
+        <li><a href="#tsp"><span class="num">7</span>TSP division</a></li>
+        <li><a href="#sp"><span class="num">8</span>Interim family support by service</a></li>
+        <li><a href="#dl"><span class="num">9</span>Deadline tracker</a></li>
+        <li><a href="#rc"><span class="num">10</span>Reserve points</a></li>
+        <li><a href="#bah"><span class="num">11</span>BAH differential</a></li>
+      </ol>
+      <h4>Where to get inputs</h4>
+      <ol>
+        <li><a href="https://mypay.dfas.mil/">myPay (LES, RAS)</a></li>
+        <li><a href="https://www.dfas.mil/militarymembers/payentitlements/Pay-Tables/">DFAS pay tables</a></li>
+        <li><a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/">DTMO BAH lookup</a></li>
+        <li><a href="https://www.ssa.gov/oact/cola/colaseries.html">SSA COLA history</a></li>
+      </ol>
+    </aside>
+
+    <main>
+
+      <!-- 1 -->
+      <section class="calc" id="rp">
+        <header><h3>1. Retired pay estimate</h3><div class="auth">10 U.S.C. §§ 1401, 1407, 1409</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="rp-plan">Retirement plan</label>
+            <select id="rp-plan">
+              <option value="high36">High-36 (entered service 8 Sep 1980 – 31 Dec 2017, did not opt into BRS)</option>
+              <option value="final">Final Pay (entered service before 8 Sep 1980)</option>
+              <option value="redux">REDUX / CSB (took the $30,000 bonus)</option>
+              <option value="brs">Blended Retirement System (entered 2018 or later, or opted in)</option>
+            </select>
+            <label for="rp-yos">Years of creditable service (decimals allowed)</label>
+            <input type="number" id="rp-yos" step="0.01" min="0" max="40" placeholder="20">
+            <label for="rp-base">Monthly pay base (High-36 average, or final basic pay)</label>
+            <input type="number" id="rp-base" step="0.01" min="0" placeholder="5,400.00">
+            <p class="hint">High-36 is the average of the highest 36 months of basic pay, which is usually the last 36. Use the DFAS pay tables for the relevant years.</p>
+            <div class="actions"><button class="btn" onclick="calcRetPay()">Compute</button><button class="btn ghost" onclick="mdrClear(['rp-yos','rp-base'],'rp-out')">Clear</button></div>
+          </div>
+          <div class="out" id="rp-out"><span class="muted">Gross monthly retired pay before any deductions.</span></div>
+        </div>
+        <footer><b>Formula:</b> pay base × 2.5% × years (High-36, Final Pay); × 2.0% × years (BRS); REDUX subtracts 1 percentage point per year short of 30. Pay base and years come from the member's record. Sources: 10 U.S.C. §§ 1401, 1407, 1409; DFAS retired pay pages.</footer>
+      </section>
+
+      <!-- 2 -->
+      <section class="calc" id="tr">
+        <header><h3>2. Marital fraction (time rule / coverture)</h3><div class="auth">State law method; DFAS formula award format</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="tr-overlap">Months of marriage overlapping creditable service</label>
+            <input type="number" id="tr-overlap" min="0" placeholder="144">
+            <label for="tr-total">Total months of creditable service (at retirement)</label>
+            <input type="number" id="tr-total" min="1" placeholder="240">
+            <label for="tr-award">Marital-property percentage awarded to former spouse (%)</label>
+            <input type="number" id="tr-award" min="0" max="100" value="50">
+            <label for="tr-drp">Disposable retired pay to apply it to (optional, $/mo)</label>
+            <input type="number" id="tr-drp" step="0.01" min="0" placeholder="3,000.00">
+            <div class="actions"><button class="btn" onclick="calcTimeRule()">Compute</button><button class="btn ghost" onclick="mdrClear(['tr-overlap','tr-total','tr-drp'],'tr-out')">Clear</button></div>
+          </div>
+          <div class="out" id="tr-out"><span class="muted">Use when the member was already retired at divorce, or to see how a state's time rule works.</span></div>
+        </div>
+        <footer><b>Formula:</b> share = award % × (overlap months ÷ total months). Whether to use this method, and the award %, are state-law decisions. For decrees after 23 Dec 2016 involving a still-serving member, see calculator 3. Sources: DFAS attorney instructions (formula awards); DoD FMR Vol. 7B, Ch. 29.</footer>
+      </section>
+
+      <!-- 3 -->
+      <section class="calc" id="fb">
+        <header><h3>3. Frozen benefit hypothetical</h3><div class="auth">10 U.S.C. § 1408(a)(4)(B); NDAA FY2017 § 641; DFAS frozen benefit rule</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="fb-high36">High-36 average monthly basic pay <i>as of the divorce date</i></label>
+            <input type="number" id="fb-high36" step="0.01" min="0" placeholder="4,800.00">
+            <label for="fb-yos">Years of creditable service <i>at divorce</i> (decimals)</label>
+            <input type="number" id="fb-yos" step="0.01" min="0" placeholder="14.5">
+            <label for="fb-plan">Plan</label>
+            <select id="fb-plan"><option value="high36">High-36 / Final Pay (2.5%)</option><option value="brs">BRS (2.0%)</option></select>
+            <div class="row2">
+              <div><label for="fb-y0">Year of decree</label><input type="number" id="fb-y0" min="2016" max="2060" value="2020"></div>
+              <div><label for="fb-y1">Year member actually retires</label><input type="number" id="fb-y1" min="2016" max="2070" value="2028"></div>
+            </div>
+            <label for="fb-cola">Assumed COLA for years not in the table (%)</label>
+            <input type="number" id="fb-cola" step="0.1" value="2.5">
+            <label for="fb-award">Former spouse award (% of divisible pay)</label>
+            <input type="number" id="fb-award" min="0" max="100" value="50">
+            <label for="fb-fracmode">Apply a marital fraction on top?</label>
+            <select id="fb-fracmode"><option value="none">No, award % applies to the whole frozen amount</option><option value="frac">Yes, award % × (overlap months ÷ service months at divorce)</option></select>
+            <label for="fb-overlap">Months of marriage during service (only if fraction selected)</label>
+            <input type="number" id="fb-overlap" min="0" placeholder="120">
+            <div class="actions"><button class="btn" onclick="calcFrozen()">Compute</button><button class="btn ghost" onclick="mdrClear(['fb-high36','fb-yos','fb-overlap'],'fb-out')">Clear</button></div>
+          </div>
+          <div class="out" id="fb-out"><span class="muted">What the former spouse's share is computed on when the member keeps serving after the divorce.</span></div>
+        </div>
+        <footer><b>Formula:</b> High-36 at decree × multiplier at decree, then × (1 + COLA) for each year from decree to retirement. Actual retiree COLAs 2015–2026 are built in; later years use your assumption. Whether a state applies a fraction on top of the frozen amount is state law. Sources: 10 U.S.C. § 1408(a)(4)(B); DFAS "Frozen Benefit Rule"; SSA COLA series.</footer>
+      </section>
+
+      <!-- 4 -->
+      <section class="calc" id="ov">
+        <header><h3>4. 10/10 direct-pay test and 20/20/20, 20/20/15 benefits tests</h3><div class="auth">10 U.S.C. § 1408(d)(2); § 1072(2)(F),(G); § 1062</div></header>
+        <div class="body">
+          <div class="inputs">
+            <div class="row2">
+              <div><label for="ov-marry">Date of marriage</label><input type="date" id="ov-marry"></div>
+              <div><label for="ov-divorce">Date of decree</label><input type="date" id="ov-divorce"></div>
+            </div>
+            <div class="row2">
+              <div><label for="ov-svc-start">Service entry (creditable)</label><input type="date" id="ov-svc-start"></div>
+              <div><label for="ov-svc-end">Service end / retirement (blank if still serving)</label><input type="date" id="ov-svc-end"></div>
+            </div>
+            <p class="hint">Use the pay entry base date or the date DEERS shows for creditable service. Breaks in service reduce creditable time; this calculator assumes continuous service.</p>
+            <div class="actions"><button class="btn" onclick="calcOverlap()">Test</button><button class="btn ghost" onclick="mdrClear(['ov-marry','ov-divorce','ov-svc-start','ov-svc-end'],'ov-out')">Clear</button></div>
+          </div>
+          <div class="out" id="ov-out"><span class="muted">Whether DFAS will pay directly, and whether the former spouse keeps TRICARE, commissary, and exchange.</span></div>
+        </div>
+        <footer><b>Tests:</b> 10/10 = 10 yrs marriage overlapping 10 yrs creditable service. 20/20/20 = 20 yrs marriage, 20 yrs service, 20 yrs overlap. 20/20/15 = 20/20 with 15–20 yrs overlap (one year of transitional TRICARE). All measured to the date of the decree. Sources: 10 U.S.C. §§ 1408(d)(2), 1072(2), 1062; TRICARE former spouse page.</footer>
+      </section>
+
+      <!-- 5 -->
+      <section class="calc" id="drp">
+        <header><h3>5. Disposable retired pay and the payment ceilings</h3><div class="auth">10 U.S.C. § 1408(a)(4), (e)</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="drp-gross">Gross monthly retired pay</label>
+            <input type="number" id="drp-gross" step="0.01" min="0" placeholder="3,200.00">
+            <label for="drp-va">Retired pay waived for VA compensation (not restored by CRDP)</label>
+            <input type="number" id="drp-va" step="0.01" min="0" placeholder="0.00">
+            <label for="drp-ch61">Chapter 61 disability-based portion</label>
+            <input type="number" id="drp-ch61" step="0.01" min="0" placeholder="0.00">
+            <label for="drp-sbp">SBP premium for coverage of this former spouse</label>
+            <input type="number" id="drp-sbp" step="0.01" min="0" placeholder="208.00">
+            <label for="drp-debt">Amounts owed to the U.S. / court-martial forfeitures</label>
+            <input type="number" id="drp-debt" step="0.01" min="0" placeholder="0.00">
+            <label for="drp-award">Court award (% of disposable retired pay)</label>
+            <input type="number" id="drp-award" min="0" max="100" value="50">
+            <label for="drp-garn">Child support / alimony garnishment also in place ($/mo, optional)</label>
+            <input type="number" id="drp-garn" step="0.01" min="0" placeholder="0.00">
+            <div class="actions"><button class="btn" onclick="calcDRP()">Compute</button><button class="btn ghost" onclick="mdrClear(['drp-gross','drp-va','drp-ch61','drp-sbp','drp-debt','drp-garn'],'drp-out')">Clear</button></div>
+          </div>
+          <div class="out" id="drp-out"><span class="muted">The divisible figure, the share, and what DFAS can actually pay.</span></div>
+        </div>
+        <footer><b>Formula:</b> DRP = gross − debts to U.S. − forfeitures − VA waiver − Ch. 61 disability portion − SBP premium for this former spouse. DFAS direct payment is capped at 50% of DRP for property division, 65% combined with support garnishments. Sources: 10 U.S.C. § 1408(a)(4), (e); <i>Mansell</i>; <i>Howell</i>; DoD FMR Vol. 7B, Ch. 29.</footer>
+      </section>
+
+      <!-- 6 -->
+      <section class="calc" id="sbp">
+        <header><h3>6. Survivor Benefit Plan: premium and annuity</h3><div class="auth">10 U.S.C. §§ 1447–1455; DoD FMR Vol. 7B, Chs. 43–50</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="sbp-gross">Gross monthly retired pay</label>
+            <input type="number" id="sbp-gross" step="0.01" min="0" placeholder="3,200.00">
+            <label for="sbp-base">Base amount elected ($300 minimum; blank = full gross)</label>
+            <input type="number" id="sbp-base" step="0.01" min="300" placeholder="3,200.00">
+            <label for="sbp-payer">Who bears the premium under the decree?</label>
+            <select id="sbp-payer"><option value="member">Member (default; deducted from member's pay)</option><option value="spouse">Former spouse (decree adjusts the share)</option></select>
+            <div class="actions"><button class="btn" onclick="calcSBP()">Compute</button><button class="btn ghost" onclick="mdrClear(['sbp-gross','sbp-base'],'sbp-out')">Clear</button></div>
+          </div>
+          <div class="out" id="sbp-out"><span class="muted">Monthly cost of coverage and what the former spouse would receive.</span></div>
+        </div>
+        <footer><b>Formula:</b> premium = 6.5% × base amount; annuity = 55% × base amount, COLA-adjusted. Premium is deducted before disposable retired pay is computed. Paid-up after 360 premium months and age 70. Reserve Component SBP has an additional cost factor not modeled here. Sources: 10 U.S.C. §§ 1448, 1450, 1451, 1452; DFAS SBP pages.</footer>
+      </section>
+
+      <!-- 7 -->
+      <section class="calc" id="tsp">
+        <header><h3>7. Thrift Savings Plan division</h3><div class="auth">5 U.S.C. § 8435(c); 5 C.F.R. Part 1653</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="tsp-bal">TSP balance as of valuation date</label>
+            <input type="number" id="tsp-bal" step="0.01" min="0" placeholder="86,000.00">
+            <label for="tsp-loan">Outstanding TSP loan balance (if any)</label>
+            <input type="number" id="tsp-loan" step="0.01" min="0" placeholder="0.00">
+            <label for="tsp-loanin">Does the order include the loan balance in the account value?</label>
+            <select id="tsp-loanin"><option value="no">No (TSP default)</option><option value="yes">Yes (order says so)</option></select>
+            <label for="tsp-mode">Award type</label>
+            <select id="tsp-mode"><option value="pct">Percentage of account</option><option value="fixed">Fixed dollar amount</option></select>
+            <label for="tsp-val">Award value (% or $)</label>
+            <input type="number" id="tsp-val" step="0.01" min="0" placeholder="50">
+            <div class="actions"><button class="btn" onclick="calcTSP()">Compute</button><button class="btn ghost" onclick="mdrClear(['tsp-bal','tsp-loan','tsp-val'],'tsp-out')">Clear</button></div>
+          </div>
+          <div class="out" id="tsp-out"><span class="muted">Payee share under a Retirement Benefits Court Order.</span></div>
+        </div>
+        <footer><b>Rules:</b> TSP honors a court order that awards a percentage or dollar amount as of a stated date; percentages are adjusted for earnings to the payment date unless the order says otherwise. Loan balances are excluded unless the order includes them. Paid as a lump sum. Sources: 5 C.F.R. §§ 1653.2–1653.5; TSP court order booklet.</footer>
+      </section>
+
+      <!-- 8 -->
+      <section class="calc" id="sp">
+        <header><h3>8. Interim family support by service (no court order, no agreement)</h3><div class="auth">AR 608-99 · MILPERSMAN 1754-030 · MCO P5800.16A Vol. 15 · DAFI 36-2906 · COMDTINST M1000.6</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="sp-svc">Service</label>
+            <select id="sp-svc" onchange="document.getElementById('sp-navycfg').style.display=this.value==='navy'?'block':'none'">
+              <option value="army">Army</option>
+              <option value="navy">Navy</option>
+              <option value="usmc">Marine Corps</option>
+              <option value="usaf">Air Force / Space Force</option>
+              <option value="uscg">Coast Guard</option>
+            </select>
+            <label for="sp-bah">Army: BAH RC/T <i>with</i>-dependents rate for member's grade ($/mo)</label>
+            <input type="number" id="sp-bah" step="0.01" min="0" placeholder="1,300.00">
+            <label for="sp-gross">Navy / Marine Corps: gross pay = basic pay + BAH or OHA with dependents ($/mo)</label>
+            <input type="number" id="sp-gross" step="0.01" min="0" placeholder="5,200.00">
+            <label for="sp-fam">Number of supported family members (spouse + children)</label>
+            <input type="number" id="sp-fam" min="1" max="12" value="2">
+            <div id="sp-navycfg" style="display:none">
+              <label for="sp-config">Navy configuration</label>
+              <select id="sp-config">
+                <option value="spouse_only">Spouse only (1/3)</option>
+                <option value="spouse_1">Spouse and one minor child (1/2)</option>
+                <option value="spouse_2">Spouse and two or more children (3/5)</option>
+                <option value="child1">One child, no spouse support (1/6)</option>
+                <option value="child2">Two children (1/4)</option>
+                <option value="child3">Three or more children (1/3)</option>
+              </select>
+            </div>
+            <div class="actions"><button class="btn" onclick="calcSupport()">Compute</button><button class="btn ghost" onclick="mdrClear(['sp-bah','sp-gross'],'sp-out')">Clear</button></div>
+          </div>
+          <div class="out" id="sp-out"><span class="muted">The minimum a commander will expect the member to pay until a court or written agreement says otherwise.</span></div>
+        </div>
+        <footer><b>Caution:</b> these are <i>interim command standards</i>, not child support or alimony. A court order or written agreement replaces them. Each regulation has exceptions (government quarters, spouse's higher income, member paying the mortgage, abuse) that this tool does not evaluate. See <a href="support.html">§ 4</a> for the full picture. Sources listed in the header; links in the directory.</footer>
+      </section>
+
+      <!-- 9 -->
+      <section class="calc" id="dl">
+        <header><h3>9. Deadline tracker</h3><div class="auth">Various; listed per row</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="dl-decree">Date of decree (or of the SBP court order, if different)</label>
+            <input type="date" id="dl-decree">
+            <label for="dl-served">Date the member was served (optional, for SCRA stay)</label>
+            <input type="date" id="dl-served">
+            <div class="actions"><button class="btn" onclick="calcDeadlines()">Compute</button><button class="btn ghost" onclick="mdrClear(['dl-decree','dl-served'],'dl-out')">Clear</button></div>
+          </div>
+          <div class="out" id="dl-out"><span class="muted">Federal deadlines that run from the decree. State deadlines are not included.</span></div>
+        </div>
+        <footer><b>Note:</b> the SBP deemed-election year runs from the date of the court order <i>requiring</i> coverage, which may be a later order than the decree. CHCBP's 60 days run from loss of TRICARE eligibility, which DEERS determines. Sources: 10 U.S.C. §§ 1448(b)(3), 1450(f)(3), 1072(2)(G), 1078a; 50 U.S.C. § 3932; 32 C.F.R. § 63.6.</footer>
+      </section>
+
+      <!-- 10 -->
+      <section class="calc" id="rc">
+        <header><h3>10. Guard / Reserve retirement points</h3><div class="auth">10 U.S.C. §§ 12731–12733</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="rc-points">Total creditable retirement points</label>
+            <input type="number" id="rc-points" min="0" placeholder="3,600">
+            <label for="rc-high36">High-36 average monthly basic pay (optional)</label>
+            <input type="number" id="rc-high36" step="0.01" min="0" placeholder="5,000.00">
+            <label for="rc-plan">Plan</label>
+            <select id="rc-plan"><option value="high36">High-36 (2.5%)</option><option value="brs">BRS (2.0%)</option></select>
+            <div class="actions"><button class="btn" onclick="calcReserve()">Compute</button><button class="btn ghost" onclick="mdrClear(['rc-points','rc-high36'],'rc-out')">Clear</button></div>
+          </div>
+          <div class="out" id="rc-out"><span class="muted">Points to equivalent years, and the resulting multiplier.</span></div>
+        </div>
+        <footer><b>Formula:</b> equivalent years = points ÷ 360; multiplier = 2.5% (or 2.0%) × equivalent years. For the marital share, courts commonly use points during marriage ÷ total points. Sources: 10 U.S.C. § 12733; DFAS Reserve retired pay pages; service points statements.</footer>
+      </section>
+
+      <!-- 11 -->
+      <section class="calc" id="bah">
+        <header><h3>11. BAH with-dependents differential</h3><div class="auth">DoD FMR Vol. 7A, Ch. 26; DTMO BAH tables</div></header>
+        <div class="body">
+          <div class="inputs">
+            <label for="bah-with">BAH with dependents (duty ZIP, grade)</label>
+            <input type="number" id="bah-with" step="0.01" min="0" placeholder="2,100.00">
+            <label for="bah-without">BAH without dependents</label>
+            <input type="number" id="bah-without" step="0.01" min="0" placeholder="1,750.00">
+            <div class="actions"><button class="btn" onclick="calcBAH()">Compute</button><button class="btn ghost" onclick="mdrClear(['bah-with','bah-without'],'bah-out')">Clear</button></div>
+          </div>
+          <div class="out" id="bah-out"><span class="muted">How much of the housing allowance is attributable to having dependents.</span></div>
+        </div>
+        <footer><b>Note:</b> the differential is often raised in support negotiations and in fraud allegations about drawing with-dependents BAH without paying support. It is not itself a support formula under any service regulation. Sources: DoD FMR Vol. 7A, Ch. 26; DTMO.</footer>
+      </section>
+
+      <h2>Sources for this page</h2>
+      <div class="cite">
+        <ul>
+          <li>10 U.S.C. §§ 1062, 1072, 1078a, 1401, 1407, 1408, 1409, 1447–1455, 12731–12733.</li>
+          <li>50 U.S.C. § 3932. 5 U.S.C. § 8435(c); 5 C.F.R. Part 1653. 32 C.F.R. Part 63.</li>
+          <li>DoD 7000.14-R Vol. 7A Ch. 26; Vol. 7B Chs. 29, 43–50.</li>
+          <li>AR 608-99; MILPERSMAN 1754-030; MCO P5800.16A Vol. 15; DAFI 36-2906; COMDTINST M1000.6.</li>
+          <li>DFAS: Attorney Instructions, Frozen Benefit Rule, SBP, Retired Pay estimate pages. DTMO BAH tables. SSA COLA series. TSP court order publication.</li>
+        </ul>
+        Full links in the <a href="resources.html">Resource Directory</a>.
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/calc.js"></script>
+</body>
+</html>
